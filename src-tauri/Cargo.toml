@@ -1,0 +1,18 @@
+[package]
+name = "tarikh-calculator-widget"
+version = "1.0.0"
+description = "Minimalist Tauri desktop widget for calculating Sabah working dates"
+authors = ["ayyis5"]
+edition = "2021"
+
+[lib]
+name = "tarikh_calculator_widget_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

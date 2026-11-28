@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tarikh Calculator</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="widget-card">
+      <header class="top-bar" data-tauri-drag-region>
+        <h1 class="app-title" data-tauri-drag-region>TARIKH CALCULATOR</h1>
+        <div class="top-actions">
+          <button
+            id="pin-btn"
+            class="icon-btn is-pinned"
+            type="button"
+            aria-label="Pin ke Atas"
+            title="Pin ke Atas"
+            aria-pressed="true"
+          >
+            <!-- Filled pin icon (shown when pinned) -->
+            <svg
+              class="icon-pin-filled"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"
+              />
+            </svg>
+            <!-- Outline pin icon (shown when unpinned) -->
+            <svg
+              class="icon-pin-outline"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 17v5" />
+              <path
+                d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+              />
+            </svg>
+          </button>
+
+          <button
+            id="theme-btn"
+            class="icon-btn"
+            type="button"
+            aria-label="Tukar Mod Gelap"
+            title="Mod Gelap / Cerah"
+            aria-pressed="false"
+          >
+            <!-- Moon icon (shown in light mode) -->
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <!-- Sun icon (shown in dark mode) -->
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="inputs-group" aria-label="Input Tarikh">
+        <div class="field">
+          <label for="start-date">Tarikh Mula</label>
+          <input id="start-date" type="date" />
+        </div>
+
+        <div class="field">
+          <label for="day-count">Jumlah Hari</label>
+          <input id="day-count" type="number" value="108" step="1" />
+        </div>
+      </section>
+
+      <section class="actions-row" aria-label="Tindakan">
+        <button id="copy-btn" class="action-btn action-btn-primary" type="button">
+          Salin Tarikh
+        </button>
+        <button id="reset-btn" class="action-btn action-btn-secondary" type="button">
+          Hari Ini / Reset
+        </button>
+      </section>
+
+      <section class="result-area" aria-live="polite">
+        <div id="result-text" class="result-text">-</div>
+        <p id="adjustment-info" class="adjustment-info"></p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
