@@ -211,6 +211,49 @@ body {
   color-scheme: dark;
 }
 
+.date-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.date-input-wrap input[type="text"] {
+  padding-right: 34px;
+}
+
+.native-date-picker {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+.date-picker-btn {
+  position: absolute;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.date-picker-btn:hover {
+  background-color: var(--icon-btn-hover);
+  color: var(--text-primary);
+}
+
 /* Action buttons */
 .actions-row {
   display: grid;
@@ -266,7 +309,7 @@ body {
 .result-text {
   font-family: var(--font-stack);
   font-weight: 800;
-  font-size: 36px;
+  font-size: 30px;
   line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--text-primary);

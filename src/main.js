@@ -60,21 +60,6 @@ const WEEKDAYS_MS = [
   "Sabtu",
 ];
 
-const MONTHS_MS = [
-  "Jan",
-  "Feb",
-  "Mac",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Ogos",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Dis",
-];
-
 const DEFAULT_DAYS = 108;
 const THEME_STORAGE_KEY = "tarikh-calculator-theme";
 
@@ -82,22 +67,57 @@ function pad2(value) {
   return String(value).padStart(2, "0");
 }
 
-function getTodayISO() {
+function getTodayUTC() {
   const now = new Date();
-  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-}
-
-function parseISODate(isoString) {
-  const parts = isoString.split("-").map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) {
-    return null;
-  }
-  const [year, month, day] = parts;
-  return new Date(Date.UTC(year, month - 1, day));
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
 function toISODateUTC(date) {
   return `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}-${pad2(date.getUTCDate())}`;
+}
+
+function formatDateDDMMYYYY(date) {
+  return `${pad2(date.getUTCDate())}/${pad2(date.getUTCMonth() + 1)}/${date.getUTCFullYear()}`;
+}
+
+function parseDateInput(dateString) {
+  const trimmed = dateString.trim();
+
+  // Accept DD/MM/YYYY
+  const dmyMatch = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
+  if (dmyMatch) {
+    const day = Number(dmyMatch[1]);
+    const month = Number(dmyMatch[2]);
+    const year = Number(dmyMatch[3]);
+    const candidate = new Date(Date.UTC(year, month - 1, day));
+    if (
+      candidate.getUTCFullYear() === year &&
+      candidate.getUTCMonth() === month - 1 &&
+      candidate.getUTCDate() === day
+    ) {
+      return candidate;
+    }
+    return null;
+  }
+
+  // Also accept YYYY-MM-DD (from native calendar picker)
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (isoMatch) {
+    const year = Number(isoMatch[1]);
+    const month = Number(isoMatch[2]);
+    const day = Number(isoMatch[3]);
+    const candidate = new Date(Date.UTC(year, month - 1, day));
+    if (
+      candidate.getUTCFullYear() === year &&
+      candidate.getUTCMonth() === month - 1 &&
+      candidate.getUTCDate() === day
+    ) {
+      return candidate;
+    }
+    return null;
+  }
+
+  return null;
 }
 
 function addDaysUTC(date, days) {
@@ -108,9 +128,7 @@ function addDaysUTC(date, days) {
 
 function formatMalayDate(date) {
   const weekday = WEEKDAYS_MS[date.getUTCDay()];
-  const day = date.getUTCDate();
-  const month = MONTHS_MS[date.getUTCMonth()];
-  return `${weekday}, ${day} ${month}`;
+  return `${weekday}, ${formatDateDDMMYYYY(date)}`;
 }
 
 function isSabahWeekend(date) {
@@ -125,8 +143,8 @@ function isSabahHoliday2027(date) {
   return SABAH_HOLIDAYS_2027_SET.has(toISODateUTC(date));
 }
 
-export function calculateTargetDate(startDateISO, dayOffset) {
-  const startDate = parseISODate(startDateISO);
+export function calculateTargetDate(startDateStr, dayOffset) {
+  const startDate = parseDateInput(startDateStr);
   if (!startDate || !Number.isFinite(dayOffset)) {
     return null;
   }
@@ -183,6 +201,8 @@ export function calculateTargetDate(startDateISO, dayOffset) {
 
 function initApp() {
   const startDateInput = document.getElementById("start-date");
+  const startDatePicker = document.getElementById("start-date-picker");
+  const datePickerBtn = document.getElementById("date-picker-btn");
   const dayCountInput = document.getElementById("day-count");
   const resultTextEl = document.getElementById("result-text");
   const adjustmentInfoEl = document.getElementById("adjustment-info");
@@ -205,11 +225,21 @@ function initApp() {
     localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
   }
 
+  function setStartDate(date) {
+    startDateInput.value = formatDateDDMMYYYY(date);
+    startDatePicker.value = toISODateUTC(date);
+  }
+
   function updateResult() {
     const startVal = startDateInput.value;
     const rawDays = dayCountInput.value.trim();
 
-    if (!startVal || rawDays === "" || rawDays === "-") {
+    const parsedStart = parseDateInput(startVal);
+    if (parsedStart) {
+      startDatePicker.value = toISODateUTC(parsedStart);
+    }
+
+    if (!parsedStart || rawDays === "" || rawDays === "-") {
       resultTextEl.textContent = "-";
       adjustmentInfoEl.textContent = "";
       adjustmentInfoEl.classList.remove("is-adjusted");
@@ -281,7 +311,7 @@ function initApp() {
   }
 
   function resetToToday() {
-    startDateInput.value = getTodayISO();
+    setStartDate(getTodayUTC());
     dayCountInput.value = String(DEFAULT_DAYS);
     updateResult();
   }
@@ -291,13 +321,37 @@ function initApp() {
   applyTheme(savedTheme);
 
   // Initialize defaults
-  startDateInput.value = getTodayISO();
+  setStartDate(getTodayUTC());
   dayCountInput.value = String(DEFAULT_DAYS);
   updateResult();
 
   // Instant updates on every input change
   startDateInput.addEventListener("input", updateResult);
-  startDateInput.addEventListener("change", updateResult);
+  startDateInput.addEventListener("change", () => {
+    const parsed = parseDateInput(startDateInput.value);
+    if (parsed) {
+      setStartDate(parsed);
+    }
+    updateResult();
+  });
+
+  datePickerBtn.addEventListener("click", () => {
+    if (typeof startDatePicker.showPicker === "function") {
+      startDatePicker.showPicker();
+    } else {
+      startDatePicker.focus();
+      startDatePicker.click();
+    }
+  });
+
+  startDatePicker.addEventListener("change", () => {
+    const parsed = parseDateInput(startDatePicker.value);
+    if (parsed) {
+      setStartDate(parsed);
+      updateResult();
+    }
+  });
+
   dayCountInput.addEventListener("input", updateResult);
   dayCountInput.addEventListener("change", updateResult);
 
