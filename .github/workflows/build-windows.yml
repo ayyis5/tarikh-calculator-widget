@@ -1,0 +1,56 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Tauri Windows app
+        run: npm run tauri build
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarikh-calculator-windows
+          path: |
+            src-tauri/target/release/tarikh-calculator-widget.exe
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $files = @()
+          $files += Get-Item "src-tauri/target/release/tarikh-calculator-widget.exe" -ErrorAction SilentlyContinue
+          $files += Get-Item "src-tauri/target/release/bundle/nsis/*.exe" -ErrorAction SilentlyContinue
+          $files += Get-Item "src-tauri/target/release/bundle/msi/*.msi" -ErrorAction SilentlyContinue
+          $paths = $files | ForEach-Object { $_.FullName }
+          if (gh release view v1.0.0 2>$null) {
+            gh release upload v1.0.0 @paths --clobber
+          } else {
+            gh release create v1.0.0 @paths --title "Tarikh Calculator v1.0.0 (Windows)" --notes "Windows portable .exe and installer for Tarikh Calculator Widget."
+          }
+        shell: pwsh
